@@ -29,7 +29,23 @@ export async function POST(req: Request) {
     const { name, email, password, mobileNumber, college, course, year } = parsed.data;
     const normalizedEmail = email.trim().toLowerCase();
 
-    await connectDB();
+    try {
+      await connectDB();
+    } catch (error: any) {
+      console.error("Registration database connection failed", error);
+
+      if (error?.message === "MONGODB_URI is not set") {
+        return NextResponse.json(
+          { error: "Registration is temporarily unavailable because the database is not configured." },
+          { status: 503 }
+        );
+      }
+
+      return NextResponse.json(
+        { error: "Registration is temporarily unavailable because the database cannot be reached." },
+        { status: 503 }
+      );
+    }
 
     const hashed = await hash(password, 10);
     const otpCode = Math.floor(100000 + Math.random() * 900000).toString();
@@ -72,10 +88,11 @@ export async function POST(req: Request) {
       const emailResult = await sendVerificationEmail(normalizedEmail, otpCode);
       emailSent = emailResult.sent;
     } catch (emailError) {
-      if (process.env.NODE_ENV === "production") {
-        throw emailError;
-      }
-      console.error("Failed to send verification email in development", emailError);
+      console.error("Registration verification email failed", emailError);
+      return NextResponse.json(
+        { error: "Account details were saved, but the verification email service is unavailable. Please try again shortly." },
+        { status: 503 }
+      );
     }
 
     return NextResponse.json(
@@ -88,7 +105,7 @@ export async function POST(req: Request) {
       },
       { status: 201 }
     );
-  } catch (error) {
+  } catch (error: any) {
     console.error(error);
 
     if (
@@ -103,6 +120,10 @@ export async function POST(req: Request) {
         },
         { status: 503 }
       );
+    }
+
+    if (error?.code === 11000) {
+      return NextResponse.json({ error: "Email already in use" }, { status: 409 });
     }
 
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });

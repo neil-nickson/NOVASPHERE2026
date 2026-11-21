@@ -1,1 +1,1 @@
-{"version":1,"functions":{"/api/admin/logout":{},"/api/admin/login":{},"/code-of-conduct":{},"/events":{},"/legal-privacy-policy":{},"/dashboard":{},"/admin":{},"/api/admin/export-workshops":{}}}
+{"version":1,"functions":{"/api/admin/export-workshops":{},"/api/admin/login":{},"/api/admin/logout":{},"/admin":{},"/events":{},"/legal-privacy-policy":{},"/code-of-conduct":{},"/dashboard":{}}}

@@ -1,4 +1,4 @@
-// File: /Users/neilnickson/Documents/NOVASPHERE 2026/NOVASPHERE2026/app/api/auth/[...nextauth]/route.ts
+// File: C:\Users\neiln\OneDrive\Desktop\novasphere\app\api\auth\[...nextauth]\route.ts
 import * as entry from '../../../../../../app/api/auth/[...nextauth]/route.js'
 import type { NextRequest } from 'next/server.js'
 
